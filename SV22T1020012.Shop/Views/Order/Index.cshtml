@@ -1,0 +1,127 @@
+﻿@model SV22T1020012.Models.Common.PagedResult<SV22T1020012.Models.Sales.OrderViewInfo>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<div class="container mt-4 mb-5">
+    <h3 class="fw-bold mb-4 text-success"><i class="bi bi-bag-check-fill me-2"></i>LỊCH SỬ ĐƠN HÀNG</h3>
+
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="btn-group shadow-sm">
+                        <a href="?status=0" class="btn @(ViewBag.CurrentStatus == 0 ? "btn-success" : "btn-outline-success")">Tất cả</a>
+                        <a href="?status=1" class="btn @(ViewBag.CurrentStatus == 1 ? "btn-success" : "btn-outline-success")">Chờ duyệt</a>
+                        <a href="?status=4" class="btn @(ViewBag.CurrentStatus == 4 ? "btn-success" : "btn-outline-success")">Đang giao</a>
+                        <a href="?status=5" class="btn @(ViewBag.CurrentStatus == 5 ? "btn-success" : "btn-outline-success")">Đã hoàn tất</a>
+                        <a href="?status=-1" class="btn @(ViewBag.CurrentStatus == -1 ? "btn-success" : "btn-outline-success")">Đã hủy</a>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <form method="get" class="input-group">
+                        <input type="hidden" name="status" value="@ViewBag.CurrentStatus" />
+                        <input type="text" name="searchValue" class="form-control" placeholder="Tìm mã đơn hàng..." value="@ViewBag.SearchValue">
+                        <button class="btn btn-success" type="submit"><i class="bi bi-search"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataItems.Any())
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover bg-white mb-0">
+                <thead class="table-success">
+                    <tr>
+                        <th class="py-3">STT Đơn</th>
+                        <th class="py-3">Ngày đặt</th>
+                        <th class="py-3">Địa chỉ nhận</th>
+                        <th class="py-3">Trạng thái</th>
+                        <th class="py-3 text-end">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.DataItems)
+                    {
+                        <tr>
+                            @* Hiển thị số thứ tự khách hàng (#1, #2...) thay vì OrderID hệ thống *@
+                            <td class="fw-bold align-middle">#@item.CustomerOrderNumber</td>
+                            <td class="align-middle">@item.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="align-middle text-truncate" style="max-width: 250px;">
+                                @item.DeliveryAddress, @item.DeliveryProvince
+                            </td>
+                            <td class="align-middle">
+                                @switch (item.Status)
+                                {
+                                    case SV22T1020012.Models.Sales.OrderStatusEnum.New:
+                                        <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                        break;
+                                    case SV22T1020012.Models.Sales.OrderStatusEnum.Accepted:
+                                        <span class="badge bg-info text-dark">Đã xác nhận</span>
+                                        break;
+                                    case SV22T1020012.Models.Sales.OrderStatusEnum.Shipping:
+                                        <span class="badge bg-primary">Đang giao hàng</span>
+                                        break;
+                                    case SV22T1020012.Models.Sales.OrderStatusEnum.Completed:
+                                        <span class="badge bg-success">Hoàn tất</span>
+                                        break;
+                                    case SV22T1020012.Models.Sales.OrderStatusEnum.Cancelled:
+                                    case SV22T1020012.Models.Sales.OrderStatusEnum.Rejected:
+                                        <span class="badge bg-danger">Đã hủy/từ chối</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end align-middle">
+                                @* Vẫn sử dụng OrderID thật để truy cập trang chi tiết *@
+                                <a asp-action="Details" asp-route-id="@item.OrderID" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+
+                                @if (item.Status == SV22T1020012.Models.Sales.OrderStatusEnum.New)
+                                {
+                                    @* Truyền cả ID thật để xử lý và STT hiển thị để báo confirm *@
+                                    <button class="btn btn-sm btn-danger ms-1" onclick="doCancel(@item.OrderID, @item.CustomerOrderNumber)">Hủy đơn</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= Model.PageCount; i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                        <a class="page-link" href="?page=@i&status=@ViewBag.CurrentStatus&searchValue=@ViewBag.SearchValue">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+    else
+    {
+        <div class="text-center py-5 shadow-sm bg-white rounded">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="mt-3 text-muted">Bạn chưa có đơn hàng nào trong mục này.</p>
+            <a href="/Product" class="btn btn-success mt-2">Mua sắm ngay</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function doCancel(id, displayId) {
+            if (confirm("Bạn có chắc chắn muốn hủy đơn hàng #" + displayId + " không?")) {
+                $.post("/Order/Cancel", { id: id }, function (data) {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+            }
+        }
+    </script>
+}

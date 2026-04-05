@@ -1,0 +1,85 @@
+﻿@model SV22T1020012.Models.Security.LoginInput
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Đăng nhập hệ thống";
+}
+
+<div class="container d-flex align-items-center justify-content-center min-vh-100">
+    <div class="row w-100 justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5 col-xl-4">
+
+            <div class="text-center mb-4">
+                <h1 class="fw-bold text-primary"><span class="text-warning">e</span>Store</h1>
+                <p class="text-muted">Chào mừng bạn quay trở lại!</p>
+            </div>
+
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-5">
+                    <h3 class="card-title fw-bold mb-4">Đăng nhập</h3>
+
+                    <form asp-action="Login" method="post">
+                        @Html.AntiForgeryToken()
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey("Error"))
+                        {
+                            <div class="alert alert-danger p-2 small mb-3">
+                                <i class="bi bi-exclamation-circle-fill me-2"></i> @Html.ValidationMessage("Error")
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="Username" class="form-label small fw-semibold">Email / Tên đăng nhập</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                                <input type="text" asp-for="Username" class="form-control bg-light border-start-0 shadow-none"
+                                       placeholder="name@example.com" autofocus />
+                            </div>
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <label asp-for="Password" class="form-label small fw-semibold">Mật khẩu</label>
+                                <a href="#" class="text-decoration-none small text-muted">Quên mật khẩu?</a>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                                <input type="password" asp-for="Password" class="form-control bg-light border-start-0 shadow-none"
+                                       placeholder="******" />
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label small text-muted" for="rememberMe">Ghi nhớ đăng nhập</label>
+                        </div>
+
+                        <div class="d-grid shadow-sm">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold rounded-3">
+                                Tiếp tục <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-2">
+                        <p class="text-muted small">Bạn chưa có tài khoản?</p>
+                        <a asp-action="Register" class="btn btn-outline-secondary w-100 rounded-3 fw-semibold">
+                            Tạo tài khoản mới
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="text-muted x-small">&copy; 2026 eStore. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

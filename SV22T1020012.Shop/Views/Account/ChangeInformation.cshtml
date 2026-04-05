@@ -1,0 +1,77 @@
+﻿@model SV22T1020012.Models.Security.ChangeInformationInput
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chỉnh sửa thông tin";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-lg rounded-4 border-0">
+                <div class="card-body p-5">
+                    <h3 class="text-center fw-bold text-primary mb-4">Thông tin cá nhân</h3>
+
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert alert-success border-0 shadow-sm mb-4">
+                            <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.Message
+                        </div>
+                    }
+
+                    <form asp-action="ChangeInformation" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            @* Cột trái *@
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">Email hiện tại</label>
+                                <input type="text" asp-for="CurrentEmail" class="form-control bg-light" readonly />
+                            </div>
+                            @* Cột phải *@
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-primary">Email mới (nếu muốn đổi)</label>
+                                <input type="email" asp-for="NewEmail" class="form-control" placeholder="Để trống nếu giữ nguyên" />
+                                <span asp-validation-for="NewEmail" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        @* Customer Name *@
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Tên khách hàng (Customer Name)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person-badge"></i></span>
+                                <input type="text" asp-for="CustomerName" class="form-control border-start-0" />
+                            </div>
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+
+                        @* Contact Name *@
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Tên liên lạc (Contact Name)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person-vcard"></i></span>
+                                <input type="text" asp-for="ContactName" class="form-control border-start-0" />
+                            </div>
+                            <span asp-validation-for="ContactName" class="text-danger small"></span>
+                        </div>
+
+                        @* Số điện thoại *@
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Số điện thoại</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-telephone"></i></span>
+                                <input type="text" asp-for="Phone" class="form-control border-start-0" />
+                            </div>
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold rounded-3">Lưu thay đổi</button>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-link text-muted">Hủy bỏ</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,61 @@
+﻿@using SV22T1020012.Models.Catalog
+@using SV22T1020012.Models.Common
+@model PagedResult<Product>
+@{
+    Layout = null;
+}
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var item in Model.DataItems)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm product-card border-0">
+                <a href="~/Product/Detail/@item.ProductID" class="text-decoration-none">
+                    <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "product.png" : item.Photo)"
+                         class="card-img-top p-3" alt="@item.ProductName"
+                         style="height: 200px; object-fit: contain;">
+                </a>
+
+                <div class="card-body text-center">
+                    <h6 class="card-title text-dark fw-bold">@item.ProductName</h6>
+                    <p class="card-text text-danger fs-5 fw-bold">@item.Price.ToString("N0") <small>đ</small></p>
+                </div>
+
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <div class="d-grid gap-2">
+                        <a href="~/Product/Detail/@item.ProductID" class="btn btn-outline-primary btn-sm">Xem chi tiết</a>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="addToCart(@item.ProductID)">
+                            <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        @foreach (var p in Model.GetDisplayPages())
+        {
+            <li class="page-item @(p.IsCurrent ? "active" : "")">
+                @if (p.IsEllipsis)
+                {
+                    <span class="page-link">...</span>
+                }
+                else
+                {
+                    <a class="page-link" href="javascript:;" onclick="doSearch(@p.Page)">@p.Page</a>
+                }
+            </li>
+        }
+    </ul>
+</nav>
+
+<style>
+    .product-card:hover {
+        transform: translateY(-5px);
+        transition: 0.3s;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>

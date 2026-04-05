@@ -1,0 +1,94 @@
+﻿@model IEnumerable<SV22T1020012.Models.Catalog.Product>
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div id="template-mo-zay-hero-carousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner" style="background-color: #efefef;">
+        <div class="container">
+            <div class="row p-5">
+                <div class="mx-auto col-md-8 col-lg-6 order-lg-last text-center">
+                    <img class="img-fluid" src="~/images/products/nophoto.png" alt="Banner">
+                </div>
+                <div class="col-lg-6 mb-0 d-flex align-items-center">
+                    <div class="text-align-left align-self-center">
+                        <h1 class="h1 text-success"><b>AHQ</b> Shop</h1>
+                        <h3 class="h2">Hệ thống Thương mại Điện tử</h3>
+                        <p>Khám phá bộ sưu tập sản phẩm mới nhất năm 2026. Chất lượng hàng đầu, giao hàng siêu tốc.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="container py-5">
+    <div class="row text-center pt-3">
+        <div class="col-lg-6 m-auto">
+            <h1 class="h1">Sản phẩm nổi bật</h1>
+            <p>Nhấp vào sản phẩm để xem thông tin chi tiết.</p>
+        </div>
+    </div>
+    <div class="row mt-4">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-12 col-md-4 col-lg-3 mb-4">
+                    <a href="/Product/Detail/@item.ProductID" class="text-decoration-none text-dark">
+                        <div class="card h-100 shadow-sm border-0 rounded-0 product-wap">
+                            <div class="card rounded-0 overflow-hidden">
+                                <img class="card-img rounded-0 img-fluid"
+                                     src="@(string.IsNullOrEmpty(item.Photo) ? "/demopng.jpg" : $"/images/products/{item.Photo}")"
+                                     alt="@item.ProductName"
+                                     style="height: 250px; object-fit: cover;"
+                                     onerror="this.src='/demopng.jpg'">
+
+                            </div>
+                            <div class="card-body text-center">
+                                <h3 class="h3 text-decoration-none d-block text-truncate fw-bold mb-2">
+                                    @item.ProductName
+                                </h3>
+                                <ul class="list-unstyled d-flex justify-content-center mb-1 text-warning small">
+                                    <li><i class="bi bi-star-fill"></i></li>
+                                    <li><i class="bi bi-star-fill"></i></li>
+                                    <li><i class="bi bi-star-fill"></i></li>
+                                    <li><i class="bi bi-star-fill"></i></li>
+                                    <li><i class="bi bi-star-fill"></i></li>
+                                </ul>
+                                <p class="mb-0 fw-bold text-danger fs-5">
+                                    @item.Price.ToString("N0") <small>đ</small>
+                                </p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">Không có sản phẩm nào để hiển thị.</p>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <style>
+        /* Hiệu ứng phóng to nhẹ khi di chuột vào ô sản phẩm */
+        .product-wap:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12) !important;
+        }
+
+        .product-wap img {
+            transition: transform 0.5s ease;
+        }
+
+        .product-wap:hover img {
+            transform: scale(1.05);
+        }
+    </style>
+}

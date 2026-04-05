@@ -1,0 +1,56 @@
+﻿@model SV22T1020012.Models.Catalog.Product
+@{
+    ViewBag.Title = Model.ProductName;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/Product">Sản phẩm</a></li>
+            <li class="breadcrumb-item active">@Model.ProductName</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-5">
+            <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "no-image.png" : Model.Photo)"
+                 class="img-fluid rounded shadow-sm w-100" alt="@Model.ProductName">
+        </div>
+
+        <div class="col-md-7">
+            <h1 class="display-5 fw-bold">@Model.ProductName</h1>
+            <p class="text-muted">Đơn vị tính: @Model.Unit</p>
+
+            <h3 class="text-danger fw-bold my-4">
+                @Model.Price.ToString("N0") <u class="text-lowercase">đ</u>
+            </h3>
+
+            <div class="mb-4">
+                <h5>Mô tả sản phẩm:</h5>
+                <p class="text-secondary">@Model.ProductDescription</p>
+            </div>
+
+            @if (ViewBag.Attributes != null && ((List<SV22T1020012.Models.Catalog.ProductAttribute>)ViewBag.Attributes).Count > 0)
+            {
+                <div class="mb-4">
+                    <h5>Thông số kỹ thuật:</h5>
+                    <table class="table table-striped border">
+                        @foreach (var attr in ViewBag.Attributes)
+                        {
+                            <tr>
+                                <th width="30%">@attr.AttributeName</th>
+                                <td>@attr.AttributeValue</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            }
+
+            <div class="d-grid gap-2 d-md-flex mt-4">
+                <button class="btn btn-outline-primary btn-lg px-4" onclick="addToCart(@Model.ProductID)">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

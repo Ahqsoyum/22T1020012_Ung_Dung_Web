@@ -1,0 +1,17 @@
+﻿@{
+    ViewBag.Title = "Xóa thuộc tính";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-danger">
+        <h5>Bạn có chắc chắn muốn xóa thuộc tính này?</h5>
+        <p><strong>Màu sắc:</strong> Đỏ</p>
+    </div>
+
+    <form method="post">
+        <button class="btn btn-danger">Xóa</button>
+        <a asp-action="ListAttributes" asp-route-id="1" class="btn btn-secondary ms-2">
+            Hủy
+        </a>
+    </form>
+</div>

@@ -1,0 +1,145 @@
+﻿@using SV22T1020012.BusinessLayers
+@using SV22T1020012.Models.Catalog
+@model SV22T1020012.Models.Catalog.ProductSearchInput
+
+@{
+    ViewBag.Title = "Cửa hàng sản phẩm";
+}
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> Bộ lọc</h5>
+            </div>
+            <div class="card-body">
+                <form id="formSearch" action="~/Product/Search" method="get">
+                    <input type="hidden" name="PageSize" value="@Model.PageSize" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tìm kiếm</label>
+                        <input type="text" name="SearchValue" class="form-control"
+                               placeholder="Tên sản phẩm..." value="@Model.SearchValue">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Loại hàng</label>
+                        <select name="CategoryID" class="form-select">
+                            <option value="0">--- Tất cả loại hàng ---</option>
+                            @if (ViewBag.Categories != null)
+                            {
+                                foreach (var item in ViewBag.Categories)
+                                {
+                                    <option value="@item.CategoryID" selected="@(item.CategoryID == Model.CategoryID)">
+                                        @item.CategoryName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sắp xếp theo giá</label>
+                        <select name="SortOrder" class="form-select">
+                            <option value="">---Sắp xếp theo---</option>
+                            <option value="price_asc" selected="@(Model.SortOrder == "price_asc")">Giá: Thấp đến Cao</option>
+                            <option value="price_desc" selected="@(Model.SortOrder == "price_desc")">Giá: Cao đến Thấp</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Khoảng giá (đ)</label>
+                        <div class="d-flex gap-2">
+                            @* Ô hiển thị định dạng dấu chấm *@
+                            <input type="text" id="minPriceDisplay" class="form-control money-input" placeholder="Từ"
+                                   value="@(Model.MinPrice > 0 ? Model.MinPrice.ToString("N0") : "")">
+
+                            <input type="text" id="maxPriceDisplay" class="form-control money-input" placeholder="Đến"
+                                   value="@(Model.MaxPrice > 0 ? Model.MaxPrice.ToString("N0") : "")">
+
+                            @* Input ẩn thực tế gửi về Controller *@
+                            <input type="hidden" name="MinPrice" id="MinPrice" value="@Model.MinPrice">
+                            <input type="hidden" name="MaxPrice" id="MaxPrice" value="@Model.MaxPrice">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Áp dụng lọc
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <div id="searchResult">
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Hàm định dạng chuỗi số thành kiểu 1.000.000
+        function formatVN(value) {
+            value = value.replace(/\D/g, "");
+            return value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function doSearch(page) {
+            var form = $("#formSearch");
+            var url = form.prop("action");
+            var data = form.serializeArray();
+            data.push({ name: "Page", value: page });
+
+            $.ajax({
+                url: url,
+                type: "GET",
+                data: data,
+                success: function (res) {
+                    $("#searchResult").html(res);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            // Xử lý định dạng tiền ngay khi nhập
+            $(".money-input").on("input", function () {
+                let formatted = formatVN($(this).val());
+                $(this).val(formatted);
+
+                // Cập nhật giá trị số nguyên vào input ẩn
+                let rawValue = $(this).val().replace(/\./g, "");
+                if (this.id === "minPriceDisplay") $("#MinPrice").val(rawValue);
+                if (this.id === "maxPriceDisplay") $("#MaxPrice").val(rawValue);
+            });
+
+            // Khởi chạy search lần đầu
+            doSearch(@Model.Page);
+
+            $("#formSearch").submit(function (e) {
+                e.preventDefault();
+                doSearch(1);
+            });
+        });
+    </script>
+
+    <style>
+        /* Bỏ hoàn toàn các nút tăng giảm của trình duyệt */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .money-input {
+            text-align: right;
+        }
+    </style>
+}

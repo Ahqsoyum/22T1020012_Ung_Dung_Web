@@ -1,0 +1,137 @@
+﻿@model List<SV22T1020012.Models.Sales.OrderDetailViewInfo>
+@{
+    var order = ViewBag.Order as SV22T1020012.Models.Sales.OrderViewInfo;
+    // Sử dụng STT đơn hàng cho tiêu đề trang
+    ViewData["Title"] = "Chi tiết đơn hàng #" + order.CustomerOrderNumber;
+
+    // Logic tách chuỗi: "Tên người nhận (Số điện thoại) - Địa chỉ cụ thể"
+    string displayReceiver = order.CustomerName;
+    string displayPhone = order.CustomerPhone;
+    string displayAddress = order.DeliveryAddress;
+
+    if (!string.IsNullOrEmpty(order.DeliveryAddress))
+    {
+        int openParen = order.DeliveryAddress.IndexOf(" (");
+        int closeParen = order.DeliveryAddress.IndexOf(") - ");
+
+        if (openParen > 0 && closeParen > openParen)
+        {
+            displayReceiver = order.DeliveryAddress.Substring(0, openParen).Trim();
+            displayPhone = order.DeliveryAddress.Substring(openParen + 2, closeParen - (openParen + 2)).Trim();
+            displayAddress = order.DeliveryAddress.Substring(closeParen + 4).Trim();
+        }
+    }
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold">
+            <a href="/Order" class="text-decoration-none text-dark"><i class="bi bi-arrow-left"></i></a>
+            @* HIỂN THỊ STT ĐƠN HÀNG TẠI ĐÂY *@
+            Chi tiết đơn hàng #@order.CustomerOrderNumber
+        </h4>
+        <span class="text-muted">Ngày đặt: @order.OrderTime.ToString("dd/MM/yyyy HH:mm")</span>
+    </div>
+
+    <div class="row">
+        @* Danh sách sản phẩm *@
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Sản phẩm</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-end pe-3">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="d-flex align-items-center">
+                                            @{
+                                                // 1. Xác định đường dẫn ảnh dự phòng (thay đổi theo thư mục của bạn)
+                                                var defaultImage = "/images/products/Detail_product.png";
+
+                                                // 2. Kiểm tra nếu Photo null hoặc trống thì dùng ảnh mặc định ngay từ đầu
+                                                var imageSrc = string.IsNullOrEmpty(item.Photo) ? defaultImage : item.Photo;
+                                            }
+                                            <img src="@imageSrc"
+                                                 style="width: 50px; height: 50px; object-fit: cover"
+                                                 class="rounded me-2"
+                                                 alt="@item.ProductName"
+                                                 @* 3. Nếu trình duyệt không tải được ảnh từ src (lỗi 404), nhảy vào onerror *@
+                                                 onerror="this.onerror=null;this.src='@defaultImage';">
+                                            <span>@item.ProductName</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end">@item.SalePrice.ToString("N0")đ</td>
+                                    <td class="text-end pe-3 fw-bold">@item.TotalPrice.ToString("N0")đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="3" class="text-end ps-3">TỔNG CỘNG:</th>
+                                <th class="text-end pe-3 text-danger fs-5">@Model.Sum(x => x.TotalPrice).ToString("N0")đ</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @* Thông tin giao hàng *@
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white fw-bold">
+                    Thông tin đơn hàng
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Người nhận:</strong> @displayReceiver</p>
+                    <p class="mb-1"><strong>Điện thoại:</strong> @displayPhone</p>
+                    <p class="mb-1"><strong>Tỉnh/Thành:</strong> @order.DeliveryProvince</p>
+                    <p class="mb-1"><strong>Địa chỉ:</strong> @displayAddress</p>
+
+                    <hr>
+                    <p class="mb-1 text-primary">
+                        <i class="bi bi-truck me-2"></i><strong>Đơn vị vận chuyển:</strong>
+                        <span class="fw-bold">@(string.IsNullOrEmpty(order.ShipperName) ? "Chưa chọn" : order.ShipperName)</span>
+                    </p>
+                    @if (!string.IsNullOrEmpty(order.ShipperPhone))
+                    {
+                        <p class="mb-3 text-muted small">Hotline: @order.ShipperPhone</p>
+                    }
+
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small italic">Trạng thái:</span>
+                        @switch (order.Status)
+                        {
+                            case SV22T1020012.Models.Sales.OrderStatusEnum.New:
+                                <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                break;
+                            case SV22T1020012.Models.Sales.OrderStatusEnum.Accepted:
+                                <span class="badge bg-info text-dark">Đã xác nhận</span>
+                                break;
+                            case SV22T1020012.Models.Sales.OrderStatusEnum.Shipping:
+                                <span class="badge bg-primary">Đang giao hàng</span>
+                                break;
+                            case SV22T1020012.Models.Sales.OrderStatusEnum.Completed:
+                                <span class="badge bg-success">Hoàn tất</span>
+                                break;
+                            default:
+                                <span class="badge bg-danger">Đã hủy/từ chối</span>
+                                break;
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

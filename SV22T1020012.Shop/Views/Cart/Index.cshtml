@@ -1,0 +1,276 @@
+﻿@model IEnumerable<SV22T1020012.Models.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    var provinces = ViewBag.Provinces as List<SV22T1020012.Models.DataDictionary.Province>;
+    var shippers = ViewBag.Shippers as List<SV22T1020012.Models.Partner.Shipper>;
+}
+
+<div class="container mt-5 pt-4">
+    <h2 class="mb-4"><i class="bi bi-cart3"></i> Giỏ hàng</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center shadow-sm">
+            <p class="mb-3">Giỏ hàng của bạn đang trống.</p>
+            <a href="/" class="btn btn-primary px-4">Tiếp tục mua sắm</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                        <h5 class="mb-0 fw-bold">Sản phẩm (@Model.Count())</h5>
+                        <button class="btn btn-outline-danger btn-sm" onclick="clearCart()">
+                            <i class="bi bi-trash"></i> Xóa sạch giỏ
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 50px;" class="ps-3">
+                                            <input type="checkbox" class="form-check-input" id="selectAll" checked>
+                                        </th>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Giá</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end pe-3">Thành tiền</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr id="row-@item.ProductID">
+                                            <td class="ps-3">
+                                                <input type="checkbox" name="selectedProductIds"
+                                                       value="@item.ProductID"
+                                                       form="orderForm"
+                                                       class="form-check-input item-checkbox"
+                                                       checked
+                                                       data-id="@item.ProductID"
+                                                       data-price="@item.Price">
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "no-image.png" : item.Photo)"
+                                                         alt="@item.ProductName" style="width: 60px; height: 60px; object-fit: cover;" class="rounded me-3 border">
+                                                    <div class="fw-bold text-truncate" style="max-width: 200px;">@item.ProductName</div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">@item.Price.ToString("N0")đ</td>
+                                            <td class="text-center">
+                                                <div class="input-group input-group-sm justify-content-center mx-auto" style="width: 120px;">
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="changeQty(@item.ProductID, -1)">-</button>
+                                                    <input type="number" class="form-control text-center bg-white"
+                                                           id="qty-@item.ProductID"
+                                                           value="@item.Quantity"
+                                                           min="1"
+                                                           onkeypress="return isNumberKey(event)"
+                                                           onblur="updateQtyServer(@item.ProductID, this.value)">
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="changeQty(@item.ProductID, 1)">+</button>
+                                                </div>
+                                            </td>
+                                            <td class="text-end fw-bold text-primary pe-3" id="total-@item.ProductID">
+                                                @((item.Price * item.Quantity).ToString("N0"))đ
+                                            </td>
+                                            <td class="text-center">
+                                                <button class="btn btn-link text-danger p-0 me-2" onclick="removeItem(@item.ProductID)">
+                                                    <i class="bi bi-x-circle-fill fs-5"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <form id="orderForm" method="post" action="/Cart/Checkout">
+                    <div class="card shadow-sm border-0 bg-light">
+                        <div class="card-header bg-success text-white py-3">
+                            <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Thông tin nhận hàng</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Người nhận</label>
+                                <input type="text" name="ReceiverName" class="form-control" placeholder="Họ và tên" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Số điện thoại</label>
+                                <input type="text" name="ReceiverPhone" id="ReceiverPhone" class="form-control" placeholder="Ví dụ: 0912345678" maxlength="10" required>
+                                <div id="phone-error" class="text-danger mt-1 fw-medium" style="display:none; font-size: 13px;">
+                                    <i class="bi bi-exclamation-circle"></i> Số điện thoại phải có đúng 10 chữ số.
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Tỉnh/Thành phố</label>
+                                <select name="DeliveryProvince" class="form-select" required>
+                                    <option value="">-- Chọn Tỉnh/Thành --</option>
+                                    @if (provinces != null)
+                                    {
+                                        foreach (var p in provinces)
+                                        {
+                                            <option value="@p.ProvinceName">@p.ProvinceName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label class="fw-bold">Đơn vị vận chuyển:</label>
+                                <select class="form-select" name="ShipperID" required>
+                                    <option value="">-- Chọn đơn vị vận chuyển --</option>
+                                    @foreach (var item in ViewBag.Shippers)
+                                    {
+                                        <option value="@item.ShipperID">@item.ShipperName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Địa chỉ chi tiết</label>
+                                <textarea name="DeliveryAddress" class="form-control" rows="2" placeholder="Số nhà, tên đường..." required></textarea>
+                            </div>
+
+                            <div class="border-top pt-3 mt-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Tạm tính (món đã chọn):</span>
+                                    <span class="fw-bold" id="bill-subtotal">0đ</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-4 border-top pt-3">
+                                    <span class="h5 fw-bold">Tổng cộng:</span>
+                                    <span class="h5 text-danger fw-bold" id="bill-total">0đ</span>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100 btn-lg shadow-sm">
+                                    ĐẶT HÀNG NGAY
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            calculateCart();
+
+            $('#selectAll').change(function() {
+                $('.item-checkbox').prop('checked', $(this).prop('checked'));
+                calculateCart();
+            });
+
+            $(document).on('change', '.item-checkbox', function() {
+                let total = $('.item-checkbox').length;
+                let checked = $('.item-checkbox:checked').length;
+                $('#selectAll').prop('checked', total === checked);
+                calculateCart();
+            });
+
+            $('#orderForm').on('submit', function(e) {
+                let phone = $('#ReceiverPhone').val();
+                let selectedCount = $('.item-checkbox:checked').length;
+
+                if (selectedCount === 0) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn ít nhất một sản phẩm để đặt hàng!");
+                    return false;
+                }
+
+                if (phone.length !== 10) {
+                    e.preventDefault();
+                    $('#ReceiverPhone').addClass('is-invalid').focus();
+                    $('#phone-error').show();
+                    return false;
+                }
+            });
+        });
+
+        function calculateCart() {
+            let total = 0;
+            $('.item-checkbox:checked').each(function() {
+                let pId = $(this).data('id');
+                let price = parseFloat($(this).data('price'));
+                let qty = parseInt($(`#qty-${pId}`).val());
+                if(isNaN(qty) || qty < 1) qty = 1;
+                total += (price * qty);
+            });
+            $('#bill-subtotal').text(total.toLocaleString('vi-VN') + "đ");
+            $('#bill-total').text(total.toLocaleString('vi-VN') + "đ");
+        }
+
+        function isNumberKey(evt) {
+            var charCode = (evt.which) ? evt.which : evt.keyCode;
+            if (charCode > 31 && (charCode < 48 || charCode > 57)) return false;
+            return true;
+        }
+
+        function changeQty(pId, change) {
+            let input = $(`#qty-${pId}`);
+            let currentVal = parseInt(input.val());
+            if (isNaN(currentVal)) currentVal = 1;
+
+            let newVal = currentVal + change;
+
+            // Chặn không cho giảm xuống dưới 1
+            if (newVal < 1) {
+                return;
+            }
+
+            updateQtyServer(pId, newVal);
+        }
+
+        function updateQtyServer(pId, qty) {
+            qty = parseInt(qty);
+            // Kiểm tra và ép về 1 nếu giá trị không hợp lệ
+            if (isNaN(qty) || qty < 1) qty = 1;
+
+            $(`#qty-${pId}`).val(qty);
+
+            $.post('/Cart/UpdateQuantityAbsolute', { id: pId, quantity: qty }, function(res) {
+                if(res.success) {
+                    let price = parseFloat($(`.item-checkbox[data-id='${pId}']`).data('price'));
+                    $(`#total-${pId}`).text((price * qty).toLocaleString('vi-VN') + "đ");
+                    calculateCart();
+                    updateHeader(res.count);
+                }
+            });
+        }
+
+        function updateHeader(count) {
+            $('#cart-count').text(count);
+        }
+
+        function removeItem(pId) {
+            if(confirm("Bạn muốn bỏ sản phẩm này khỏi giỏ?")) {
+                $.post('/Cart/Remove', { id: pId }, function(res) {
+                    if(res.success) {
+                        $(`#row-${pId}`).remove();
+                        calculateCart();
+                        $.get('/Cart/GetCartCount', function(data) { updateHeader(data.count); });
+                        if($('.item-checkbox').length == 0) location.reload();
+                    }
+                });
+            }
+        }
+
+        function clearCart() {
+            if(confirm("Xóa toàn bộ giỏ hàng?")) {
+                $.post('/Cart/Clear', function(res) {
+                    if(res.success) {
+                        updateHeader(0);
+                        location.reload();
+                    }
+                });
+            }
+        }
+    </script>
+}

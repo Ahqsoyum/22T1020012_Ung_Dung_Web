@@ -1,0 +1,138 @@
+﻿@using SV22T1020012.Shop
+@using SV22T1020012.Models
+<!DOCTYPE html>
+<html lang="vi" class="h-100">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AHQ Shop eStore</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            padding-top: 80px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-wrapper {
+            flex: 1 0 auto;
+        }
+
+        .sticky-sidebar {
+            position: sticky;
+            top: 100px;
+            z-index: 10;
+        }
+
+        footer {
+            flex-shrink: 0;
+            background-color: #212934;
+        }
+
+            footer a {
+                color: #cfd3d7;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                footer a:hover {
+                    color: #59ab6e !important;
+                }
+
+        .bg-black-footer {
+            background-color: #1d242d !important;
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem !important;
+            color: #59ab6e !important;
+        }
+
+        .nav-link:hover {
+            color: #59ab6e !important;
+        }
+    </style>
+</head>
+<body>
+
+    @await Html.PartialAsync("_Header")
+
+    <div class="content-wrapper">
+        <div class="container pb-5">
+            <main role="main">
+                <div class="row">
+                    @if (IsSectionDefined("Sidebar"))
+                    {
+                        <div class="col-lg-3 col-md-4">
+                            <aside class="sticky-sidebar mb-4">@RenderSection("Sidebar", required: false)</aside>
+                        </div>
+                        <div class="col-lg-9 col-md-8">@RenderBody()</div>
+                    }
+                    else
+                    {
+                        <div class="col-12">@RenderBody()</div>
+                    }
+                </div>
+            </main>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_Footer")
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // 1. Hàm thêm vào giỏ hàng (Không alert khi thành công)
+        function addToCart(productId) {
+            var qty = $("#quantity").val() || 1;
+            $.ajax({
+                url: "/Cart/AddToCart",
+                type: "POST",
+                data: { id: productId, quantity: qty },
+                success: function (data) {
+                    if (data.success) {
+                        $("#cart-count").text(data.count);
+                        $("#cart-count").fadeOut(150).fadeIn(150);
+                    } else {
+                        alert(data.message);
+                        if (data.message.includes("đăng nhập")) window.location.href = "/Account/Login";
+                    }
+                }
+            });
+        }
+
+        // 2. Hàm lấy số lượng mới nhất từ Server
+        function updateCartCountFromServer() {
+            $.ajax({
+                url: "/Cart/GetCartCount",
+                type: "GET",
+                cache: false, // Quan trọng: Không lấy kết quả cũ từ trình duyệt
+                success: function (data) {
+                    $("#cart-count").text(data.count);
+                }
+            });
+        }
+
+        // 3. Xử lý khi nhấn nút Back/Forward hoặc trang được hiển thị lại
+        window.addEventListener('pageshow', function (event) {
+            // Cập nhật lại số lượng mỗi khi trang hiện ra (kể cả từ cache)
+            updateCartCountFromServer();
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

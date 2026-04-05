@@ -1,0 +1,18 @@
+﻿@{
+    ViewBag.Title = "Xóa ảnh";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-danger">
+        <h5>Bạn có chắc chắn muốn xóa ảnh này?</h5>
+        <img src="https://via.placeholder.com/150"
+             class="img-thumbnail mb-3">
+    </div>
+
+    <form method="post">
+        <button class="btn btn-danger">Xóa</button>
+        <a asp-action="ListPhotos" asp-route-id="1" class="btn btn-secondary ms-2">
+            Hủy
+        </a>
+    </form>
+</div>

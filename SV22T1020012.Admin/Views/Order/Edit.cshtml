@@ -1,0 +1,90 @@
+﻿<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h4>@ViewBag.Title</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Mã khách hàng</label>
+                        <input name="CustomerID" class="form-control" placeholder="KH001" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Mã nhân viên</label>
+                        <input name="EmployeeID" class="form-control" placeholder="NV01" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Thời gian đặt</label>
+                        <input type="text" name="OrderTime"
+                               class="form-control"
+                               placeholder="dd/MM/yyyy HH:mm" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Thời gian tiếp nhận</label>
+                        <input type="text" name="AcceptTime"
+                               class="form-control"
+                               placeholder="dd/MM/yyyy HH:mm" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tỉnh / Thành</label>
+                        <select name="Province" class="form-select">
+                            <option>Hà Nội</option>
+                            <option>TP. Hồ Chí Minh</option>
+                            <option>Đà Nẵng</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Mã người giao hàng</label>
+                        <input name="ShipperID" class="form-control" placeholder="GH01" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Thời gian giao</label>
+                        <input type="text" name="DeliveryTime"
+                               class="form-control"
+                               placeholder="dd/MM/yyyy HH:mm" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Thời gian hoàn thành</label>
+                        <input type="text" name="FinishTime"
+                               class="form-control"
+                               placeholder="dd/MM/yyyy HH:mm" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Trạng thái</label>
+                        <select name="Status" class="form-select">
+                            <option>Đang xử lý</option>
+                            <option>Đang giao</option>
+                            <option>Hoàn thành</option>
+                            <option>Đã hủy</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="text-end mt-3">
+                    <button class="btn btn-success">
+                        Lưu
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        Hủy
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
