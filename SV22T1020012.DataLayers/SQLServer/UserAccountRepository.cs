@@ -7,6 +7,7 @@ namespace SV22T1020012.DataLayers.SQLServer
 {
     public class UserAccountRepository : IUserAccountRepository
     {
+        #region Khách hàng (Shop)
         private readonly string _connectionString;
         public UserAccountRepository(string connectionString) => _connectionString = connectionString;
 
@@ -93,5 +94,48 @@ namespace SV22T1020012.DataLayers.SQLServer
             });
             return rows > 0;
         }
+        #endregion
+
+        #region Nhân viên (Admin)
+        /// <summary>
+        /// Đăng nhập dành cho nhân viên hệ thống
+        /// </summary>
+        public async Task<UserAccount?> AuthorizeEmployeeAsync(string userName, string password)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            string sql = @"SELECT EmployeeID as UserId,
+                                  Email as UserName, 
+                                  FullName as DisplayName, 
+                                  Email as Email,
+                                  RoleNames,
+                                  Photo
+                           FROM Employees 
+                           WHERE Email = @userName AND Password = @password AND IsWorking = 1";
+
+            return await connection.QueryFirstOrDefaultAsync<UserAccount>(sql, new { userName, password });
+        }
+
+        /// <summary>
+        /// Đổi mật khẩu dành cho nhân viên
+        /// </summary>
+        public async Task<bool> ChangeEmployeePasswordAsync(string userName, string newPassword)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            string sql = "UPDATE Employees SET Password = @newPassword WHERE Email = @userName";
+            int rows = await connection.ExecuteAsync(sql, new { userName, newPassword });
+            return rows > 0;
+        }
+
+        /// <summary>
+        /// Kiểm tra mật khẩu cũ có đúng hay không
+        /// </summary>
+        public async Task<bool> CheckOldPasswordAsync(string userName, string oldPassword)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            string sql = "SELECT COUNT(*) FROM Employees WHERE Email = @userName AND Password = @oldPassword";
+            int count = await connection.ExecuteScalarAsync<int>(sql, new { userName, oldPassword });
+            return count > 1;
+        }
+        #endregion
     }
 }

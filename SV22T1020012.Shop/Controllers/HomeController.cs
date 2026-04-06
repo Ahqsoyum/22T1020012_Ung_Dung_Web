@@ -24,5 +24,17 @@ namespace SV22T1020012.Shop.Controllers
 
             return View(result.DataItems); // Trả về List<Product>
         }
+
+        public IActionResult About()
+        {
+            ViewData["Title"] = "Giới thiệu";
+            return View();
+        }
+
+        public IActionResult Contact()
+        {
+            ViewData["Title"] = "Liên hệ";
+            return View();
+        }
     }
 }

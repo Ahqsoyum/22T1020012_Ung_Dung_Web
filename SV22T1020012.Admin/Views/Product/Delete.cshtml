@@ -1,74 +1,78 @@
-﻿@{
+﻿@model SV22T1020012.Models.Catalog.Product
+@{
     ViewBag.Title = "Xóa mặt hàng";
 }
 
-@section PageToolBar {
-    <button type="submit" form="formDelete" class="btn btn-danger">
-        <i class="bi bi-trash me-1"></i>
-        Xóa
-    </button>
-    <a href="~/Product" class="btn btn-secondary ms-1">
-        <i class="bi bi-arrow-left"></i>
-        Quay lại
-    </a>
-}
+<div style="max-width:700px;margin:40px auto;">
+    <div style="border:1px solid #dc3545;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.1);overflow:hidden;background-color:#fff;">
 
-<div class="row justify-content-center">
-    <div class="col-12">
-        <div class="card card-danger card-outline">
-            <div class="card-header">
-                <h5 class="card-title mb-0 text-danger">
-                    <i class="bi bi-exclamation-triangle me-2"></i>
-                    Xác nhận xóa mặt hàng
-                </h5>
-            </div>
+        <div style="background-color:#dc3545;color:white;padding:15px 25px;font-size:20px;font-weight:bold;display:flex;align-items:center;">
+            <i class="bi bi-exclamation-triangle-fill" style="margin-right:10px;"></i> Xác nhận xóa mặt hàng
+        </div>
 
-            <div class="card-body">
-                <form id="formDelete" method="post">
-                    <div class="alert alert-warning d-flex align-items-center">
-                        <i class="bi bi-info-circle me-2"></i>
-                        Bạn có chắc chắn muốn xóa mặt hàng sau không?
+        <div style="padding:30px;">
+            <form action="~/Product/Delete/@Model.ProductID" method="post">
+
+                <div style="display:flex; gap:25px; margin-bottom:30px; border-bottom:1px solid #eee; padding-bottom:25px;">
+                    <div style="flex-shrink:0;">
+                        <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "product.png" : Model.Photo)"
+                             style="width:180px; height:180px; object-fit:cover; border-radius:8px; border:1px solid #ddd; box-shadow:0 2px 5px rgba(0,0,0,0.05);"
+                             alt="@Model.ProductName" />
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-8">
-                            <dl class="row mb-0">
-                                <dt class="col-sm-4">Tên mặt hàng</dt>
-                                <dd class="col-sm-8">Laptop Dell Inspiron</dd>
+                    <div style="flex-grow:1;">
+                        <h3 style="margin:0 0 10px 0; color:#333; font-size:22px;">@Model.ProductName</h3>
 
-                                <dt class="col-sm-4">Loại hàng</dt>
-                                <dd class="col-sm-8">Đồ điện tử</dd>
+                        <p style="color:#666; font-size:15px; line-height:1.5; margin-bottom:15px;">
+                            <strong>Mô tả:</strong><br />
+                            @if (!string.IsNullOrEmpty(Model.ProductDescription))
+                            {
+                                @Model.ProductDescription
+                            }
+                            else
+                            {
+                                <em class="text-muted">Chưa có mô tả cho sản phẩm này.</em>
+                            }
+                        </p>
 
-                                <dt class="col-sm-4">Nhà cung cấp</dt>
-                                <dd class="col-sm-8">Công ty ABC</dd>
-
-                                <dt class="col-sm-4">Đơn vị tính</dt>
-                                <dd class="col-sm-8">Chiếc</dd>
-
-                                <dt class="col-sm-4">Giá bán</dt>
-                                <dd class="col-sm-8">15.500.000 đ</dd>
-
-                                <dt class="col-sm-4">Trạng thái</dt>
-                                <dd class="col-sm-8">
-                                    <span class="badge bg-success">Đang bán</span>
-                                </dd>
-
-                                <dt class="col-sm-4">Mô tả</dt>
-                                <dd class="col-sm-8">
-                                    Laptop văn phòng, cấu hình ổn định
-                                </dd>
-                            </dl>
-                        </div>
-
-                        <div class="col-md-4 text-end">
-                            <img src="~/images/products/demo.png"
-                                 class="img-fluid img-thumbnail"
-                                 alt="Ảnh mặt hàng"
-                                 style="max-height: 220px;" />
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:16px;">
+                            <div><strong>Đơn vị:</strong> @Model.Unit</div>
+                            <div><strong>Giá bán:</strong> <span style="color:#d9534f; font-weight:bold;">@Model.Price.ToString("N0") VNĐ</span></div>
                         </div>
                     </div>
-                </form>
-            </div>
+                </div>
+
+                <div style="padding:15px; border-radius:8px; margin-bottom:25px; text-align:center; background-color:#fff5f5; border:1px dashed #dc3545;">
+                    <p style="margin:0; font-size:16px; color:#333;">
+                        Hành động này <strong>không thể hoàn tác</strong>. Bạn có chắc chắn muốn xóa không?
+                    </p>
+                </div>
+
+                @if (ViewBag.CanDelete == true)
+                {
+                    <div style="display:flex; justify-content: flex-end; gap:10px;">
+                        <a href="~/Product" class="btn btn-secondary" style="padding:10px 25px; border-radius:6px; font-weight:600;">
+                            Hủy bỏ
+                        </a>
+                        <button type="submit" class="btn btn-danger" style="padding:10px 25px; border-radius:6px; font-weight:600; display:flex; align-items:center; gap:5px;">
+                            <i class="bi bi-trash"></i> Đồng ý xóa
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div style="border:1px solid #ffc107; background:#fff3cd; color:#856404; padding:15px; border-radius:8px; margin-bottom:15px; text-align:center; display:flex; align-items:center; gap:10px;">
+                        <i class="bi bi-info-circle-fill" style="font-size:20px;"></i>
+                        <span>Không thể xóa mặt hàng này vì đã có dữ liệu liên quan trong các đơn hàng.</span>
+                    </div>
+
+                    <div style="text-align:right;">
+                        <a href="~/Product" class="btn btn-secondary" style="padding:10px 25px; border-radius:6px; font-weight:600;">
+                            Quay lại danh sách
+                        </a>
+                    </div>
+                }
+            </form>
         </div>
     </div>
 </div>

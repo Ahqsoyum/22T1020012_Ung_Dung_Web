@@ -20,7 +20,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         option.LoginPath = "/Account/Login";
         option.AccessDeniedPath = "/Account/AccessDenied";
         option.ExpireTimeSpan = TimeSpan.FromMinutes(10); // Sau 10 phút tự động Logout
-        option.SlidingExpiration = true;
+        option.SlidingExpiration = false;
     });
 
 // 3. Cấu hình Session (Quan trọng để làm Giỏ hàng)

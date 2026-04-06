@@ -2,6 +2,12 @@
 @{
     ViewBag.Title = "Quản lý Mặt hàng";
 }
+@section PageToolBar {
+    <a href="~/Product/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>
+        Bổ sung mặt hàng
+    </a>
+}
 
 <div class="card mb-3">
     <div class="card-body">
@@ -19,7 +25,7 @@
                     <label class="form-label">Loại hàng</label>
                     <select class="form-select" name="CategoryID">
                         <option value="0">-- Tất cả loại hàng --</option>
-                        @foreach (var item in ViewBag.Categories.DataItems)
+                        @foreach (var item in ViewBag.Categories)
                         {
                             <option value="@item.CategoryID" selected="@(item.CategoryID == Model.CategoryID)">
                                 @item.CategoryName
@@ -32,7 +38,7 @@
                     <label class="form-label">Nhà cung cấp</label>
                     <select class="form-select" name="SupplierID">
                         <option value="0">-- Tất cả nhà cung cấp --</option>
-                        @foreach (var item in ViewBag.Suppliers.DataItems)
+                        @foreach (var item in ViewBag.Suppliers)
                         {
                             <option value="@item.SupplierID" selected="@(item.SupplierID == Model.SupplierID)">
                                 @item.SupplierName
@@ -74,7 +80,7 @@
 
 @section Scripts {
     <script>
-        $(document).ready(function () {
+        document.addEventListener("DOMContentLoaded", function () {
             paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
         });
     </script>

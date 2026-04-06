@@ -1,66 +1,40 @@
-﻿@{
+﻿@model SV22T1020012.Models.Catalog.ProductAttribute
+@{
 }
-@section PageToolBar {
-    <button type="submit" form="formEdit" class="btn btn-primary">
-        <i class="bi bi-save"></i>
-        Lưu thuộc tính
-    </button>
 
-    <a href="~/Product/Edit/123#attributes" class="btn btn-secondary ms-1">
-        <i class="bi bi-arrow-left"></i>
-        Quay lại
-    </a>
-}
-<div class="row justify-content-center">
-    <div class="col-12">
-        <div class="card card-outline card-success">
-            <div class="card-header">
-                <h5 class="mb-0">Thông tin thuộc tính mặt hàng</h5>
+<div class="card card-success card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-list-task me-2"></i> @ViewBag.Title</h5>
+    </div>
+    <div class="card-body">
+        @* Action này bạn cần viết thêm trong ProductController để xử lý lưu thuộc tính *@
+        <form action="~/Product/SaveAttribute" method="post">
+            <input type="hidden" asp-for="ProductID" />
+            <input type="hidden" asp-for="AttributeID" />
+
+            <div class="mb-3">
+                <label class="form-label">Tên thuộc tính</label>
+                <input type="text" asp-for="AttributeName" class="form-control" placeholder="Ví dụ: Màu sắc, Kích thước..." autofocus />
             </div>
 
-            <div class="card-body">
-                <form id="formEdit" method="post">
-
-                    <div class="row mb-3">
-                        <label class="col-sm-3 fw-semibold">
-                            Tên thuộc tính
-                        </label>
-                        <div class="col-sm-9">
-                            <input type="text"
-                                   name="AttributeName"
-                                   class="form-control"
-                                   placeholder="Ví dụ: Màu sắc, Kích thước"
-                                   required autofocus />
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <label class="col-sm-3 fw-semibold">
-                            Giá trị thuộc tính
-                        </label>
-                        <div class="col-sm-9">
-                            <input type="text"
-                                   name="AttributeValue"
-                                   class="form-control"
-                                   placeholder="Ví dụ: Đỏ, XL, 500g"
-                                   required />
-                        </div>
-                    </div>
-
-                    <div class="row mb-4">
-                        <label class="col-sm-3 fw-semibold">
-                            Thứ tự hiển thị
-                        </label>
-                        <div class="col-sm-3">
-                            <input type="number"
-                                   name="DisplayOrder"
-                                   class="form-control"
-                                   value="1"
-                                   min="1" />
-                        </div>
-                    </div>
-                </form>
+            <div class="mb-3">
+                <label class="form-label">Giá trị</label>
+                <input type="text" asp-for="AttributeValue" class="form-control" placeholder="Ví dụ: Đỏ, XL, 500ml..." />
             </div>
-        </div>
+
+            <div class="mb-3">
+                <label class="form-label">Thứ tự hiển thị</label>
+                <input type="number" asp-for="DisplayOrder" class="form-control" />
+            </div>
+
+            <div class="text-end border-top pt-3 mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Lưu dữ liệu
+                </button>
+                <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary">
+                    Quay lại
+                </a>
+            </div>
+        </form>
     </div>
 </div>

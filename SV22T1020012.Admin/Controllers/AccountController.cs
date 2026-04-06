@@ -1,9 +1,10 @@
-﻿using SV22T1020012.Admin;
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using SV22T1020012.Admin;
+using SV22T1020012.BusinessLayers;
 using SV22T1020012.Models.Security;
 using System.Threading.Tasks;
 
@@ -25,37 +26,28 @@ namespace SV22T1020012.Admin.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Login(string username, string password)
         {
-            ViewBag.Username = username;   
+            ViewBag.Username = username;
 
-            if(string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password)) { 
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
                 ModelState.AddModelError("Error", "Nhập tên và mật khẩu");
                 return View();
             }
 
-            string hasedPassword = CryptHelper.HashMD5(password);
+            // Mã hóa mật khẩu người dùng nhập vào để so khớp với DB
+            string hashedPassword = CryptHelper.HashMD5(password);
 
-            //TODO: Lấy thông tin tài khoản dựa vào ten đăng nhập
-            //var userAccount = await SecuriDataService.AuthenticateEmployeeAsync(username, hasedPassword); <- Giả lập tạm về làm thêm
+            // Sử dụng Repository để kiểm tra từ bảng Employees
+            // Lưu ý: Bạn cần khởi tạo Repository này thông qua Business Layer hoặc gọi trực tiếp tùy cấu trúc dự án
+            var userAccount = await UserAccountService.AuthorizeEmployeeAsync(username, hashedPassword);
 
-            //Giả lập tạm (bỏ và thay bởi lệnh phía trên )
-            var userAccount = new UserAccount()
+            if (userAccount == null)
             {
-                UserId = "1",
-                UserName = username,
-                DisplayName = "Nguyen Van A",
-                Email = username,
-                Photo = "nophoto.png",
-                RoleNames = $"{WebUserRoles.Administrator},{WebUserRoles.DataManager}" //"admin,sales"
-            };
-            if (userAccount == null) 
-            {
-                ModelState.AddModelError("Error", "Đăng nhập thất bại");
+                ModelState.AddModelError("Error", "Đăng nhập thất bại (Sai email hoặc mật khẩu)");
                 return View();
             }
 
-            //Thông tin đăng nhập hợp lệ
-
-            //Chuẩn bị thông tin mà sẽ ghi lên "giấy chứng nhận"
+            // Chuẩn bị thông tin ghi vào Cookie
             var userData = new WebUserData()
             {
                 UserId = userAccount.UserId,
@@ -63,13 +55,12 @@ namespace SV22T1020012.Admin.Controllers
                 DisplayName = userAccount.DisplayName,
                 Email = userAccount.Email,
                 Photo = userAccount.Photo,
-                Roles = userAccount.RoleNames.Split(',').ToList()
+                Roles = userAccount.RoleNames.Split(',').Select(r => r.Trim()).ToList()
             };
 
-            //Tạo ra giấy chứng nhận (ClaimPrincipal)
             var principal = userData.CreatePrincipal();
 
-            //Trao giấy chứng nhận cho phía Client
+            // Cookie admin có thời hạn 7 ngày theo Program.cs của bạn
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
             return RedirectToAction("Index", "Home");
@@ -84,9 +75,37 @@ namespace SV22T1020012.Admin.Controllers
         }
 
         // Đổi mật khẩu
+        // Action này dùng để hiển thị giao diện khi bạn bấm vào menu
+        [HttpGet]
         public IActionResult ChangePassword()
         {
             return View();
+        }
+
+        // Action này dùng để xử lý khi người dùng nhấn nút "Đổi mật khẩu"
+        [HttpPost]
+        [ValidateAntiForgeryToken] // Nên có để bảo mật
+        public async Task<IActionResult> ChangePassword(ChangePasswordInput input)
+        {
+            if (!ModelState.IsValid)
+                return View(input);
+
+            // Lấy tên đăng nhập từ User Identity (Cookie)
+            string userName = User.GetUserData()?.UserName ?? "";
+
+            // Gọi Service xử lý logic
+            bool result = await UserAccountService.ChangeEmployeePasswordAsync(userName, input.OldPassword, input.NewPassword);
+
+            if (result)
+            {
+                ViewBag.Message = "Đổi mật khẩu thành công!";
+                return View();
+            }
+            else
+            {
+                ModelState.AddModelError("Error", "Mật khẩu cũ không chính xác hoặc lỗi hệ thống.");
+                return View(input);
+            }
         }
 
         public IActionResult AccessDenied()

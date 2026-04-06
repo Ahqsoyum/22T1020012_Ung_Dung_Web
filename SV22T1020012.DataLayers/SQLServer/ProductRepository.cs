@@ -62,12 +62,12 @@ namespace SV22T1020012.DataLayers.SQLServer
                 // 2. Câu lệnh lấy dữ liệu có xử lý ORDER BY động
                 // Sử dụng CASE WHEN trong ORDER BY để xử lý SortOrder từ client gửi lên
                 string listSql = @"SELECT * FROM Products 
-                       WHERE (@searchValue = '' OR ProductName LIKE @searchValue)
-                         AND (@categoryID = 0 OR CategoryID = @categoryID)
-                         AND (@supplierID = 0 OR SupplierID = @supplierID)
-                         AND (Price >= @minPrice)
-                         AND (@maxPrice <= 0 OR Price <= @maxPrice)
-                         AND (@isSellingOnly = 0 OR IsSelling = 1) -- Lọc nếu isSellingOnly = true
+                   WHERE (@searchValue = '' OR ProductName LIKE @searchValue)
+                     AND (@categoryID = 0 OR CategoryID = @categoryID)
+                     AND (@supplierID = 0 OR SupplierID = @supplierID)
+                     AND (Price >= @minPrice)
+                     AND (@maxPrice <= 0 OR Price <= @maxPrice) -- Logic này ổn nếu @maxPrice nhận đúng số
+                     AND (@isSellingOnly = 0 OR IsSelling = 1)
                        ORDER BY 
                          CASE WHEN @sortOrder = 'price_asc' THEN Price END ASC,
                          CASE WHEN @sortOrder = 'price_desc' THEN Price END DESC,
@@ -124,9 +124,39 @@ namespace SV22T1020012.DataLayers.SQLServer
         {
             using (var connection = new SqlConnection(_connectionString))
             {
-                string sql = "DELETE FROM Products WHERE ProductID = @productID";
-                int rowsAffected = await connection.ExecuteAsync(sql, new { productID });
-                return rowsAffected > 0;
+                // Thiết lập kết nối
+                await connection.OpenAsync();
+
+                // Sử dụng Transaction để đảm bảo tính toàn vẹn: 
+                // Hoặc là xóa hết, hoặc là không xóa gì nếu có lỗi xảy ra.
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        // 1. Xóa các thuộc tính liên quan
+                        string deleteAttributesSql = "DELETE FROM ProductAttributes WHERE ProductID = @productID";
+                        await connection.ExecuteAsync(deleteAttributesSql, new { productID }, transaction);
+
+                        // 2. Xóa các ảnh liên quan
+                        string deletePhotosSql = "DELETE FROM ProductPhotos WHERE ProductID = @productID";
+                        await connection.ExecuteAsync(deletePhotosSql, new { productID }, transaction);
+
+                        // 3. Cuối cùng mới xóa mặt hàng chính
+                        string deleteProductSql = "DELETE FROM Products WHERE ProductID = @productID";
+                        int rowsAffected = await connection.ExecuteAsync(deleteProductSql, new { productID }, transaction);
+
+                        // Xác nhận hoàn tất mọi thao tác
+                        transaction.Commit();
+
+                        return rowsAffected > 0;
+                    }
+                    catch (Exception)
+                    {
+                        // Nếu có bất kỳ lỗi nào (ví dụ đang có đơn hàng), hủy bỏ các lệnh xóa trên
+                        transaction.Rollback();
+                        throw; // Đẩy lỗi ra ngoài để Controller xử lý hiển thị trang lỗi
+                    }
+                }
             }
         }
 

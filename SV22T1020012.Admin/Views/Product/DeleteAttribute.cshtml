@@ -1,17 +1,54 @@
-﻿@{
-    ViewBag.Title = "Xóa thuộc tính";
+﻿@model SV22T1020012.Models.Catalog.ProductAttribute
+@{
+    ViewBag.Title = "Xóa thuộc tính của mặt hàng";
 }
 
-<div class="container mt-5">
-    <div class="alert alert-danger">
-        <h5>Bạn có chắc chắn muốn xóa thuộc tính này?</h5>
-        <p><strong>Màu sắc:</strong> Đỏ</p>
-    </div>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card card-danger card-outline mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Xác nhận xóa thuộc tính
+                    </h5>
+                </div>
 
-    <form method="post">
-        <button class="btn btn-danger">Xóa</button>
-        <a asp-action="ListAttributes" asp-route-id="1" class="btn btn-secondary ms-2">
-            Hủy
-        </a>
-    </form>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Bạn có chắc chắn muốn xóa thuộc tính này không? Dữ liệu đã xóa sẽ không thể khôi phục lại.
+                    </div>
+
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <th style="width:160px" class="table-light">Tên thuộc tính:</th>
+                                <td><strong class="text-primary">@Model.AttributeName</strong></td>
+                            </tr>
+                            <tr>
+                                <th class="table-light">Giá trị:</th>
+                                <td>@Model.AttributeValue</td>
+                            </tr>
+                            <tr>
+                                <th class="table-light">Thứ tự hiển thị:</th>
+                                <td>@Model.DisplayOrder</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    @* Form gửi yêu cầu POST để thực hiện xóa *@
+                    <form action="~/Product/Attribute/@Model.ProductID?method=delete&attributeId=@Model.AttributeID" method="post">
+                        <div class="text-end border-top pt-3 mt-3">
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="bi bi-trash"></i> Xác nhận xóa vĩnh viễn
+                            </button>
+                            <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary px-4">
+                                <i class="bi bi-x-circle"></i> Hủy bỏ
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

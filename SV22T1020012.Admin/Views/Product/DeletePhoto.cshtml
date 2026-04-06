@@ -1,18 +1,54 @@
-﻿@{
-    ViewBag.Title = "Xóa ảnh";
+﻿@model SV22T1020012.Models.Catalog.ProductPhoto
+@{
+    ViewBag.Title = "Xóa ảnh của mặt hàng";
 }
 
-<div class="container mt-5">
-    <div class="alert alert-danger">
-        <h5>Bạn có chắc chắn muốn xóa ảnh này?</h5>
-        <img src="https://via.placeholder.com/150"
-             class="img-thumbnail mb-3">
+<div class="card card-danger card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="bi bi-trash me-2"></i> Xác nhận xóa ảnh</h5>
     </div>
+    <div class="card-body">
+        <p>Bạn có chắc chắn muốn xóa ảnh này không? Hành động này không thể hoàn tác.</p>
 
-    <form method="post">
-        <button class="btn btn-danger">Xóa</button>
-        <a asp-action="ListPhotos" asp-route-id="1" class="btn btn-secondary ms-2">
-            Hủy
-        </a>
-    </form>
+        <div class="row mb-3">
+            <div class="col-sm-4 text-center">
+                <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                     class="img-thumbnail" style="max-height: 200px;" />
+            </div>
+            <div class="col-sm-8">
+                <dl class="row">
+                    <dt class="col-sm-4">Mô tả:</dt>
+                    <dd class="col-sm-8">@Model.Description</dd>
+
+                    <dt class="col-sm-4">Thứ tự hiển thị:</dt>
+                    <dd class="col-sm-8">@Model.DisplayOrder</dd>
+
+                    <dt class="col-sm-4">Trạng thái:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsHidden)
+                        {
+                            <span class="badge bg-danger">Đang ẩn</span>
+                        }
+                        else
+                        {
+
+                            <span class="badge bg-success">Đang hiển thị</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        @* Form gửi yêu cầu xóa bằng phương thức POST *@
+        <form action="~/Product/Photo/@Model.ProductID?method=delete&photoId=@Model.PhotoID" method="post">
+            <div class="text-end border-top pt-3">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Xác nhận xóa
+                </button>
+                <a href="~/Product/Edit/@Model.ProductID" class="btn btn-secondary">
+                    Hủy bỏ
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
