@@ -1,6 +1,11 @@
 ﻿@model SV22T1020012.Models.Catalog.Product
 @{
     ViewBag.Title = Model.ProductName;
+    var photos = ViewBag.Photos as List<SV22T1020012.Models.Catalog.ProductPhoto> ?? new List<SV22T1020012.Models.Catalog.ProductPhoto>();
+    var attributes = ViewBag.Attributes as List<SV22T1020012.Models.Catalog.ProductAttribute> ?? new List<SV22T1020012.Models.Catalog.ProductAttribute>();
+
+    // Đường dẫn ảnh mặc định khi không tìm thấy ảnh
+    string noImagePath = Url.Content("~/images/products/no-image.png");
 }
 
 <div class="container mt-4">
@@ -13,44 +18,164 @@
 
     <div class="row">
         <div class="col-md-5">
-            <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "no-image.png" : Model.Photo)"
-                 class="img-fluid rounded shadow-sm w-100" alt="@Model.ProductName">
+            <div class="main-image-container mb-3 text-center">
+                <img id="mainImage"
+                     src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "no-image.png" : Model.Photo)"
+                     class="img-fluid rounded shadow-sm w-100"
+                     style="height: 450px; object-fit: cover;"
+                     alt="@Model.ProductName"
+                     onerror="this.onerror=null;this.src='@noImagePath';">
+            </div>
+
+            <div class="photo-slider-wrapper d-flex align-items-center justify-content-center">
+                @if (photos.Count > 0)
+                {
+                    <button class="btn btn-sm btn-light border shadow-sm" onclick="scrollThumbnails(-1)" type="button">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                }
+
+                <div id="thumbnailContainer" class="d-flex overflow-hidden mx-2" style="max-width: 350px; gap: 10px; scroll-behavior: smooth;">
+                    <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "no-image.png" : Model.Photo)"
+                         class="img-thumbnail thumb-item active"
+                         style="width: 80px; height: 80px; cursor: pointer; object-fit: cover; flex-shrink: 0;"
+                         onclick="changeImage(this.src, this)"
+                         onerror="this.onerror=null;this.src='@noImagePath';">
+
+                    @foreach (var p in photos.Where(x => !x.IsHidden))
+                    {
+                        <img src="~/images/products/@p.Photo"
+                             class="img-thumbnail thumb-item"
+                             style="width: 80px; height: 80px; cursor: pointer; object-fit: cover; flex-shrink: 0;"
+                             onclick="changeImage(this.src, this)"
+                             title="@p.Description"
+                             onerror="this.onerror=null;this.src='@noImagePath';">
+                    }
+                </div>
+
+                @if (photos.Count > 0)
+                {
+                    <button class="btn btn-sm btn-light border shadow-sm" onclick="scrollThumbnails(1)" type="button">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                }
+            </div>
         </div>
 
         <div class="col-md-7">
-            <h1 class="display-5 fw-bold">@Model.ProductName</h1>
-            <p class="text-muted">Đơn vị tính: @Model.Unit</p>
+            <h1 class="display-6 fw-bold text-dark">@Model.ProductName</h1>
+            <p class="text-muted mb-4">Đơn vị tính: <span class="badge bg-light text-dark border">@Model.Unit</span></p>
 
-            <h3 class="text-danger fw-bold my-4">
-                @Model.Price.ToString("N0") <u class="text-lowercase">đ</u>
-            </h3>
-
-            <div class="mb-4">
-                <h5>Mô tả sản phẩm:</h5>
-                <p class="text-secondary">@Model.ProductDescription</p>
+            <div class="price-box p-3 bg-light rounded mb-4">
+                <h3 class="text-danger fw-bold m-0">
+                    @Model.Price.ToString("N0") <small class="text-lowercase" style="font-size: 18px;">đ</small>
+                </h3>
             </div>
 
-            @if (ViewBag.Attributes != null && ((List<SV22T1020012.Models.Catalog.ProductAttribute>)ViewBag.Attributes).Count > 0)
+            <div class="mb-4">
+                <h5 class="fw-bold border-start border-primary border-4 ps-2 mb-3">Mô tả sản phẩm</h5>
+                <div class="text-secondary lh-lg" style="white-space: pre-line;">
+                    @if (!string.IsNullOrEmpty(Model.ProductDescription))
+                    {
+                        @Model.ProductDescription
+                    }
+                    else
+                    {
+                        <span class="text-muted fst-italic"><i class="bi bi-info-circle"></i> Sản phẩm này hiện chưa có mô tả chi tiết.</span>
+                    }
+                </div>
+            </div>
+
+            @if (attributes.Count > 0)
             {
                 <div class="mb-4">
-                    <h5>Thông số kỹ thuật:</h5>
-                    <table class="table table-striped border">
-                        @foreach (var attr in ViewBag.Attributes)
-                        {
-                            <tr>
-                                <th width="30%">@attr.AttributeName</th>
-                                <td>@attr.AttributeValue</td>
-                            </tr>
-                        }
-                    </table>
+                    <h5 class="fw-bold border-start border-success border-4 ps-2 mb-3">Thông số kỹ thuật</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered border-light-subtle shadow-sm">
+                            <tbody class="align-middle">
+                                @foreach (var attr in attributes.OrderBy(a => a.DisplayOrder))
+                                {
+                                    <tr>
+                                        <th class="bg-light w-25 text-nowrap" style="min-width: 150px;">@attr.AttributeName</th>
+                                        <td>@attr.AttributeValue</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             }
 
-            <div class="d-grid gap-2 d-md-flex mt-4">
-                <button class="btn btn-outline-primary btn-lg px-4" onclick="addToCart(@Model.ProductID)">
-                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+            <div class="d-grid gap-3 d-md-flex mt-5 pt-4 border-top">
+                <button class="btn btn-primary btn-lg px-5 py-3 shadow hover-up" onclick="addToCart(@Model.ProductID)">
+                    <i class="bi bi-cart-plus-fill me-2"></i> Thêm vào giỏ hàng
                 </button>
+                <a href="~/Product" class="btn btn-outline-secondary btn-lg px-4 py-3">
+                    Quay lại cửa hàng
+                </a>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    .thumb-item {
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+
+        .thumb-item:hover {
+            border-color: #0d6efd;
+            transform: translateY(-2px);
+        }
+
+        .thumb-item.active {
+            border-color: #0d6efd !important;
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+
+    #thumbnailContainer::-webkit-scrollbar {
+        display: none; /* Ẩn scrollbar trên Chrome/Safari */
+    }
+
+    #thumbnailContainer {
+        -ms-overflow-style: none; /* Ẩn trên IE/Edge */
+        scrollbar-width: none; /* Ẩn trên Firefox */
+    }
+
+    .hover-up:hover {
+        transform: translateY(-3px);
+        transition: transform 0.3s ease;
+    }
+
+    .price-box {
+        border-left: 5px solid #dc3545;
+    }
+</style>
+
+<script>
+    function changeImage(src, element) {
+        const mainImg = document.getElementById('mainImage');
+
+        // Hiệu ứng mờ dần khi đổi ảnh
+        mainImg.style.opacity = '0.5';
+
+        setTimeout(() => {
+            mainImg.src = src;
+            mainImg.style.opacity = '1';
+        }, 150);
+
+        // Cập nhật khung viền cho ảnh thumbnail
+        document.querySelectorAll('.thumb-item').forEach(img => img.classList.remove('active'));
+        element.classList.add('active');
+    }
+
+    function scrollThumbnails(direction) {
+        const container = document.getElementById('thumbnailContainer');
+        const scrollAmount = 180; // Khoảng cách cuộn
+        container.scrollBy({
+            left: direction * scrollAmount,
+            behavior: 'smooth'
+        });
+    }
+</script>

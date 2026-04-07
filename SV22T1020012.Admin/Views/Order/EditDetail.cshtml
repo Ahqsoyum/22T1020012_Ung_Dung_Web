@@ -1,0 +1,93 @@
+﻿@model SV22T1020012.Models.Sales.OrderDetail
+@{
+    Layout = null;
+}
+
+<form action="~/Order/UpdateDetail" method="post" id="formUpdateDetail">
+    <input type="hidden" name="OrderID" value="@Model.OrderID" />
+    <input type="hidden" name="ProductID" value="@Model.ProductID" />
+
+    <div class="modal-header text-bg-primary">
+        <strong class="modal-title">
+            Cập nhật chi tiết đơn hàng
+        </strong>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label fw-bold">Số lượng:</label>
+            <input type="number" class="form-control" name="Quantity"
+                   value="@Model.Quantity" min="1" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Giá bán:</label>
+            <input type="text"
+                   class="form-control"
+                   name="SalePrice"
+                   id="salePriceInput"
+                   value="@Model.SalePrice"
+                   inputmode="numeric"
+                   autocomplete="off"
+                   required />
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-floppy"></i> Lưu thay đổi
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Đóng
+        </button>
+    </div>
+</form>
+
+<script>
+    const input = document.getElementById("salePriceInput");
+
+    // format 1000000 -> 1.000.000
+    function formatNumber(value) {
+        return value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // bỏ dấu . -> 1000000
+    function unformatNumber(value) {
+        return value.replace(/\./g, "");
+    }
+
+    // 🔥 CHẶN GÕ CHỮ NGAY TỪ BÀN PHÍM
+    input.addEventListener("keypress", function (e) {
+        if (!/[0-9]/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+
+    // 🔥 CHẶN PASTE KÝ TỰ LẠ
+    input.addEventListener("paste", function (e) {
+        let paste = (e.clipboardData || window.clipboardData).getData("text");
+        if (!/^\d+$/.test(paste)) {
+            e.preventDefault();
+        }
+    });
+
+    // 🔥 FORMAT KHI NHẬP
+    input.addEventListener("input", function () {
+        let value = input.value;
+
+        value = value.replace(/[^0-9]/g, ""); // lọc sạch
+        input.value = formatNumber(value);
+    });
+
+    // 🔥 FORMAT NGAY KHI LOAD (QUAN TRỌNG)
+    window.addEventListener("load", function () {
+        let value = input.value.replace(/[^0-9]/g, "");
+        input.value = formatNumber(value);
+    });
+
+    // 🔥 TRƯỚC KHI SUBMIT → TRẢ VỀ SỐ THUẦN
+    document.getElementById("formUpdateDetail").addEventListener("submit", function () {
+        input.value = unformatNumber(input.value);
+    });
+</script>

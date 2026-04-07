@@ -37,7 +37,14 @@ namespace SV22T1020012.BusinessLayers
         /// </summary>
         public static async Task<OrderViewInfo?> GetOrderAsync(int orderID)
         {
-            return await orderDB.GetAsync(orderID);
+            var order = await orderDB.GetAsync(orderID);
+            if (order == null)
+                return null;
+            var details = await orderDB.ListDetailsAsync(orderID);
+
+            order.Details = details;
+
+            return order;
         }
 
         /// <summary>

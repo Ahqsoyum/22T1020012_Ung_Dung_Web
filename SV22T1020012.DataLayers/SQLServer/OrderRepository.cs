@@ -39,44 +39,51 @@ namespace SV22T1020012.DataLayers.SQLServer
             string where = "WHERE 1=1 ";
             if (input.CustomerID > 0)
                 where += "AND o.CustomerID = @CustomerID ";
-            if (input.Status != 0)
-                where += "AND o.Status = @Status ";
-            if (!string.IsNullOrWhiteSpace(input.SearchValue))
-                where += "AND (c.CustomerName LIKE @SearchValue OR c.ContactName LIKE @SearchValue) ";
 
-            // Đối tượng chứa các tham số để truyền vào Dapper
+            // Lọc theo trạng thái (Khác 0 là có chọn trạng thái cụ thể)
+            if ((int)input.Status != 0)
+                where += "AND o.Status = @Status ";
+
+            // Lọc theo tên khách hàng hoặc điện thoại
+            if (!string.IsNullOrWhiteSpace(input.SearchValue))
+                where += "AND (c.CustomerName LIKE @SearchValue OR c.ContactName LIKE @SearchValue OR c.Phone LIKE @SearchValue) ";
+
+            // --- BỔ SUNG: Lọc theo khoảng thời gian ---
+            if (input.DateFrom.HasValue)
+                where += "AND o.OrderTime >= @DateFrom ";
+            if (input.DateTo.HasValue)
+            {
+                // Thêm 1 ngày và trừ 1 tick để lấy đến hết 23:59:59 của ngày kết thúc
+                DateTime endTime = input.DateTo.Value.AddDays(1).AddTicks(-1);
+                where += "AND o.OrderTime <= @DateToLimit ";
+            }
+
             var parameters = new
             {
                 CustomerID = input.CustomerID,
                 Status = (int)input.Status,
                 SearchValue = $"%{input.SearchValue}%",
+                DateFrom = input.DateFrom,
+                DateToLimit = input.DateTo.HasValue ? input.DateTo.Value.AddDays(1).AddTicks(-1) : (DateTime?)null,
                 Offset = (input.Page - 1) * input.PageSize,
                 PageSize = input.PageSize
             };
 
-            // 1. Đếm tổng số dòng (SỬA LỖI: Truyền parameters vào đây)
+            // 1. Đếm tổng số dòng
             string countSql = $@"SELECT COUNT(*) FROM Orders o LEFT JOIN Customers c ON o.CustomerID = c.CustomerID {where}";
             result.RowCount = await connection.ExecuteScalarAsync<int>(countSql, parameters);
 
-            // 2. Truy vấn dữ liệu kèm theo số thứ tự hiển thị
+            // 2. Truy vấn dữ liệu
             string sql = $@"
-        WITH OrderedOrders AS (
-            SELECT o.*,
-                   e.FullName AS EmployeeName,
-                   c.CustomerName,
-                   -- Tạo số thứ tự tăng dần theo thời gian đặt hàng của mỗi khách hàng
-                   ROW_NUMBER() OVER (PARTITION BY o.CustomerID ORDER BY o.OrderTime ASC) AS CustomerOrderNumber
-            FROM Orders o
-            LEFT JOIN Employees e ON o.EmployeeID = e.EmployeeID
-            LEFT JOIN Customers c ON o.CustomerID = c.CustomerID
-            {where}
-        )
-        SELECT * FROM OrderedOrders
-        ORDER BY OrderTime DESC 
+        SELECT o.*, e.FullName AS EmployeeName, c.CustomerName, c.Phone as CustomerPhone
+        FROM Orders o
+        LEFT JOIN Employees e ON o.EmployeeID = e.EmployeeID
+        LEFT JOIN Customers c ON o.CustomerID = c.CustomerID
+        {where}
+        ORDER BY o.OrderTime DESC 
         OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
 
             var data = await connection.QueryAsync<OrderViewInfo>(sql, parameters);
-
             result.DataItems = data.ToList();
             return result;
         }

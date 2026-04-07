@@ -1,19 +1,18 @@
-﻿@{
+﻿@model int
+@{
     Layout = null;
 }
 <div class="modal-header text-bg-info">
-    <strong class="modal-title">
-        Chọn người giao hàng
-    </strong>
+    <strong class="modal-title">Chọn người giao hàng</strong>
     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
 </div>
 
-<div class="modal-body">
-    <form method="post">
+<form action="~/Order/Shipping/@Model" method="post">
+    <div class="modal-body">
         <div class="row">
             <div class="col-12">
                 <label class="form-label">Người giao hàng</label>
-                <select class="form-select">
+                <select class="form-select" name="shipperID">
                     <option value="0">-- Chọn người giao hàng ---</option>
                     <option value="1">Giao hàng Tiết kiệm</option>
                     <option value="2">Tín Thành</option>
@@ -21,16 +20,14 @@
                 </select>
             </div>
         </div>
-    </form>
-</div>
+    </div>
 
-<div class="modal-footer">
-    <button type="submit" class="btn btn-primary">
-        <i class="bi bi-bicycle"></i> Giao hàng
-    </button>
-    <button type="button"
-            class="btn btn-secondary"
-            data-bs-dismiss="modal">
-        Đóng
-    </button>
-</div>
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-bicycle"></i> Giao hàng
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            Đóng
+        </button>
+    </div>
+</form>

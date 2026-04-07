@@ -44,5 +44,10 @@
         /// Số thứ tự đơn hàng của riêng khách hàng này (1, 2, 3...)
         /// </summary>
         public long CustomerOrderNumber { get; set; }
+
+        /// <summary>
+        /// Danh sách các mặt hàng trong đơn hàng
+        /// </summary>
+        public List<OrderDetailViewInfo> Details { get; set; } = new List<OrderDetailViewInfo>();
     }
 }

@@ -30,7 +30,7 @@
                         <td>@item.CustomerPhone</td>
                         <td>@item.AcceptTime</td>
                         <td>@item.EmployeeName</td>
-                        <td class="text-end">1,250,000</td>
+                        <td class="text-end">@string.Format("{0:N0}", 0)</td>
                         <td class="text-center">
                             @if (item.Status == OrderStatusEnum.New)
                             {

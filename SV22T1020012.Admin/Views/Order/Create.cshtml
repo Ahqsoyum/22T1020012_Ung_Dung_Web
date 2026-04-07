@@ -4,7 +4,6 @@
 }
 
 <div class="row">
-    <!-- Tìm kiếm & chọn mặt hàng -->
     <div class="col-4">
         <div class="card card-outline card-primary h-100">
             <div class="card-header">
@@ -15,7 +14,6 @@
             </div>
 
             <div class="card-body">
-                <!-- Search -->
                 <form id="formSearch" class="mb-3"
                       method="get"
                       action="~/Order/SearchProduct"
@@ -33,20 +31,16 @@
                     </div>
                 </form>
 
-                <!-- Danh sách mặt hàng -->
                 <div id="searchResult"></div>
             </div>
         </div>
     </div>
 
-    <!-- Giỏ hàng và thông tin khách hàng -->
     <div class="col-8">
-        <!-- Giỏ hàng -->
         <div class="row">
             <div class="col-12" id="cart">
             </div>
         </div>
-        <!-- Thông tin khách hàng và nơi giao hàng -->
         <div class="row mt-3">
             <div class="col-12">
                 <div class="card card-outline card-info">
@@ -62,12 +56,17 @@
                             <div class="row mb-3">
                                 <label class="col-md-2 col-form-label">Khách hàng</label>
                                 <div class="col-md-10">
-                                    <select class="form-select" name="customerID">
+                                    <div class="input-group mb-2">
+                                        <input type="text" id="customerSearchValue" class="form-control" placeholder="Nhập tên khách hàng cần tìm...">
+                                        <button type="button" class="btn btn-outline-secondary" onclick="searchCustomer()">
+                                            <i class="bi bi-search"></i> Tìm khách
+                                        </button>
+                                    </div>
+                                    <select class="form-select" name="customerID" id="customerID">
                                         <option value="0">-- Chọn khách hàng --</option>
                                     </select>
                                 </div>
                             </div>
-
                             <div class="row mb-3">
                                 <label class="col-md-2 col-form-label">Tỉnh/thành</label>
                                 <div class="col-md-10">
@@ -102,7 +101,35 @@
         document.addEventListener("DOMContentLoaded", function () {
             paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
             showCart(); // load giỏ hàng
+            searchCustomer(); // Load tất cả khách hàng ngay từ lúc mới vào trang
         });
+
+        // =========================================================
+        // HÀM MỚI: TÌM KIẾM VÀ ĐỔ DỮ LIỆU KHÁCH HÀNG VÀO DROPDOWN
+        // =========================================================
+        function searchCustomer() {
+            var searchVal = document.getElementById("customerSearchValue").value;
+
+            fetch('/Order/SearchCustomer?searchValue=' + encodeURIComponent(searchVal))
+            .then(response => response.json())
+            .then(data => {
+                var select = document.getElementById("customerID");
+                select.innerHTML = '<option value="0">-- Chọn khách hàng --</option>'; // Xóa các mục cũ
+
+                // Đổ dữ liệu mới
+                data.forEach(item => {
+                    var option = document.createElement("option");
+                    // Tùy thuộc vào JSON Serialize trả về là CamelCase hay PascalCase
+                    option.value = item.customerID || item.CustomerID || item.id;
+                    option.text = item.customerName || item.CustomerName || item.name;
+                    select.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error("Lỗi khi tải dữ liệu khách hàng:", error);
+            });
+        }
+        // =========================================================
 
         function showCart() {
             fetch('@Url.Action("ShowCart", "Order")')
@@ -122,6 +149,7 @@
                 console.error(error);
             });
         }
+
         function addCartItem(event, form) {
             event.preventDefault(); // không submit mặc định
 
@@ -136,7 +164,6 @@
                 return response.json();
             })
             .then(data => {
-                // API trả về: { code, message }
                 if (data.code === 0) {
                     alert(data.message); // hiển thị lỗi
                 } else {
@@ -157,7 +184,7 @@
                 if (!response.ok) {
                     throw new Error('Lỗi khi xóa sản phẩm');
                 }
-                return response.text(); // hoặc json tùy API
+                return response.text();
             })
             .then(() => {
                 showCart(); // reload lại giỏ hàng
@@ -176,10 +203,10 @@
                 if (!response.ok) {
                     throw new Error('Lỗi khi xóa sản phẩm');
                 }
-                return response.text(); // hoặc json tùy API
+                return response.text();
             })
             .then(() => {
-                showCart(); // reload lại giỏ hàng
+                showCart();
             })
             .catch(error => {
                 console.error(error);
@@ -200,22 +227,16 @@
             })
             .then(data => {
                 if (data.code === 0) {
-                    alert(data.message); // lỗi
+                    alert(data.message);
                 } else {
-                    // 🔹 đóng modal Bootstrap
                     const modalEl = document.getElementById('dialogModal');
                     if (modalEl) {
                         let modal = bootstrap.Modal.getInstance(modalEl);
-
-                        // nếu chưa có instance thì tạo mới
                         if (!modal) {
                             modal = new bootstrap.Modal(modalEl);
                         }
-
                         modal.hide();
                     }
-
-                    // 🔹 reload giỏ hàng
                     showCart();
                 }
             })
@@ -240,9 +261,8 @@
             })
             .then(data => {
                 if (data.code === 0) {
-                    alert(data.message); // hiển thị lỗi
+                    alert(data.message);
                 } else {
-                    // chuyển đến trang chi tiết đơn hàng
                     window.location.href = '/Order/Detail/' + data.code;
                 }
             })
