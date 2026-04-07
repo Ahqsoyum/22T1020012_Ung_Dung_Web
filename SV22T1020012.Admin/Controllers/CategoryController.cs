@@ -58,6 +58,7 @@ namespace SV22T1020012.Admin.Controllers
             };
             return View("Edit", model);
         }
+
         /// <summary>
         /// Cập nhật thông tin loại hàng
         /// </summary>
@@ -136,7 +137,6 @@ namespace SV22T1020012.Admin.Controllers
                 if (model == null)
                     return RedirectToAction("Index");
 
-                //Hiển thị giao diện cho hợp lý /***/
                 ViewBag.CanDelete = !await CatalogDataService.IsUsedCategoryAsync(id);
 
                 return View(model);

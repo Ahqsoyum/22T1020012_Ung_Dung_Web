@@ -124,6 +124,7 @@ namespace SV22T1020012.Admin.Controllers
                 return View("Edit", data);
             }
         }
+
         /// <summary>
         /// Xóa nhân viên
         /// </summary>
@@ -157,6 +158,7 @@ namespace SV22T1020012.Admin.Controllers
                 return View("Edit");
             }
         }
+
         /// <summary>
         /// Đổi mật khẩu nhân viên
         /// </summary>
@@ -166,6 +168,7 @@ namespace SV22T1020012.Admin.Controllers
         {
             return View();
         }
+
         /// <summary>
         /// Phân quyền cho nhân viên
         /// </summary>
