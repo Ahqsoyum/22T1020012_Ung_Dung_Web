@@ -84,7 +84,7 @@ namespace SV22T1020012.Admin.Controllers
 
         // Action này dùng để xử lý khi người dùng nhấn nút "Đổi mật khẩu"
         [HttpPost]
-        [ValidateAntiForgeryToken] // Nên có để bảo mật
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordInput input)
         {
             if (!ModelState.IsValid)
@@ -98,12 +98,14 @@ namespace SV22T1020012.Admin.Controllers
 
             if (result)
             {
+                // Trả về thông báo thành công
                 ViewBag.Message = "Đổi mật khẩu thành công!";
                 return View();
             }
             else
             {
-                ModelState.AddModelError("Error", "Mật khẩu cũ không chính xác hoặc lỗi hệ thống.");
+                // Sử dụng key rỗng "" để thông báo lỗi này được đưa thẳng lên ValidationSummary (khung đỏ)
+                ModelState.AddModelError("", "Mật khẩu cũ không chính xác!");
                 return View(input);
             }
         }

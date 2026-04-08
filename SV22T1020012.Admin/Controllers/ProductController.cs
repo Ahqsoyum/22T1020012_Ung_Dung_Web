@@ -80,9 +80,23 @@ namespace SV22T1020012.Admin.Controllers
             if (string.IsNullOrWhiteSpace(data.ProductName)) ModelState.AddModelError(nameof(data.ProductName), "Tên không được trống");
             if (data.CategoryID <= 0) ModelState.AddModelError(nameof(data.CategoryID), "Vui lòng chọn loại hàng");
 
+            // NẾU CÓ LỖI (BỎ TRỐNG HOẶC DỮ LIỆU SAI)
             if (!ModelState.IsValid)
             {
+                // 1. Cấp lại Title cho giao diện dựa vào việc đang thêm mới hay cập nhật
+                ViewBag.Title = data.ProductID == 0 ? "Bổ sung mặt hàng mới" : "Cập nhật thông tin mặt hàng";
+
+                // 2. Nếu là giao diện cập nhật (ProductID > 0), phải load lại danh sách ảnh và thuộc tính 
+                // để 2 bảng bên dưới (ListPhotos, ListAttributes) không bị lỗi hiển thị
+                if (data.ProductID > 0)
+                {
+                    ViewBag.Photos = await CatalogDataService.ListPhotosAsync(data.ProductID);
+                    ViewBag.Attributes = await CatalogDataService.ListAttributesAsync(data.ProductID);
+                }
+
+                // 3. Load lại Dropdown Loại hàng và Nhà cung cấp
                 await LoadData();
+
                 return View("Edit", data);
             }
 
